@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Readout — Prostate Cancer Screening Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A1412;
+    --panel: #101E1B;
+    --panel-2: #142622;
+    --line: #24413A;
+    --ink: #E7EFEB;
+    --ink-dim: #8FA9A2;
+    --teal: #45D4B8;
+    --amber: #E8A33D;
+    --coral: #E8604C;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --disp: 'Space Grotesk', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top left, rgba(69,212,184,0.06), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:40px 24px 80px;}
+
+  header{margin-bottom:36px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:14px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:pulse 2.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+  h1{
+    font-family:var(--disp);
+    font-size:clamp(28px,4vw,42px);
+    font-weight:600;
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  header p{color:var(--ink-dim);max-width:640px;line-height:1.55;margin:0;font-size:15px;}
+
+  .disclaimer{
+    border:1px solid #4a3520;
+    background:rgba(232,163,61,0.07);
+    border-radius:10px;
+    padding:14px 16px;
+    margin:22px 0 0;
+    font-size:13px;
+    line-height:1.55;
+    color:#E8C98F;
+    font-family:var(--mono);
+  }
+  .disclaimer b{color:var(--amber);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+    margin-top:32px;
+    align-items:start;
+  }
+  @media (max-width:860px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px;
+  }
+  .card h2{
+    font-family:var(--disp);
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-dim);
+    margin:0 0 20px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+
+  .field{margin-bottom:18px;}
+  .field label{
+    display:flex;justify-content:space-between;
+    font-size:13px;color:var(--ink-dim);margin-bottom:8px;
+  }
+  .field label .val{font-family:var(--mono);color:var(--teal);}
+  input[type=range]{
+    width:100%;accent-color:var(--teal);height:4px;
+  }
+  select, .toggle-row{
+    width:100%;
+  }
+  select{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:10px 12px;
+    border-radius:8px;
+    font-family:var(--sans);
+    font-size:14px;
+  }
+  .toggle-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .toggle{
+    flex:1;min-width:90px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--ink-dim);
+    padding:9px 10px;
+    border-radius:8px;
+    font-size:13px;
+    text-align:center;
+    cursor:pointer;
+    font-family:var(--mono);
+    transition:all .15s ease;
+  }
+  .toggle.active{
+    background:rgba(69,212,184,0.12);
+    border-color:var(--teal);
+    color:var(--teal);
+  }
+
+  /* Readout panel */
+  .readout{position:sticky;top:24px;}
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px;}
+  .band-label{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-top:6px;
+  }
+  .band-value{
+    font-family:var(--disp);
+    font-size:30px;
+    font-weight:600;
+    margin-top:2px;
+  }
+  .score-num{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--ink-dim);
+    margin-top:4px;
+  }
+
+  .breakdown{margin-top:22px;border-top:1px solid var(--line);padding-top:18px;}
+  .breakdown h3{
+    font-family:var(--mono);font-size:12px;color:var(--ink-dim);
+    text-transform:uppercase;letter-spacing:0.1em;margin:0 0 12px;
+  }
+  .factor{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 0;border-bottom:1px dashed var(--line);
+    font-size:13px;
+  }
+  .factor:last-child{border-bottom:none;}
+  .factor .fname{color:var(--ink);}
+  .factor .fnote{color:var(--ink-dim);font-size:11px;display:block;margin-top:2px;}
+  .factor .fweight{font-family:var(--mono);font-size:12px;}
+  .fweight.up{color:var(--coral);}
+  .fweight.down{color:var(--teal);}
+  .fweight.flat{color:var(--ink-dim);}
+
+  .recommend{
+    margin-top:20px;padding:14px 16px;border-radius:10px;
+    font-size:13px;line-height:1.6;
+    background:var(--panel-2);border:1px solid var(--line);
+  }
+
+  footer{
+    margin-top:40px;
+    border-top:1px solid var(--line);
+    padding-top:20px;
+    font-size:12px;
+    color:var(--ink-dim);
+    line-height:1.6;
+    font-family:var(--mono);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><span class="dot"></span>Prototype · Not a diagnostic device</div>
+    <h1>Prostate Cancer Risk Readout</h1>
+    <p>A transparent, software-only prototype that estimates relative risk from established clinical factors — the same variable set used by validated tools like the PCPT Risk Calculator — before any decision on biopsy or MRI. Built as the software core for a future point-of-care device.</p>
+    <div class="disclaimer">
+      <b>Not for clinical use.</b> This is a heuristic educational prototype, not a validated diagnostic model. It has not been trained on patient data or clinically calibrated. It does not diagnose cancer. Anyone with concerns about prostate cancer should speak to a licensed clinician and get a laboratory PSA test, DRE, and — if indicated — imaging or biopsy.
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- INPUT PANEL -->
+    <div class="card">
+      <h2>Inputs</h2>
+
+      <div class="field">
+        <label>Age <span class="val" id="ageVal">60</span></label>
+        <input type="range" id="age" min="40" max="85" value="60">
+      </div>
+
+      <div class="field">
+        <label>PSA level (ng/mL) <span class="val" id="psaVal">4.0</span></label>
+        <input type="range" id="psa" min="0" max="20" step="0.1" value="4.0">
+      </div>
+
+      <div class="field">
+        <label>Digital rectal exam (DRE)</label>
+        <div class="toggle-row" data-group="dre">
+          <div class="toggle active" data-value="normal">Normal</div>
+          <div class="toggle" data-value="abnormal">Abnormal</div>
+          <div class="toggle" data-value="unknown">Not done</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Family history (father / brother)</label>
+        <div class="toggle-row" data-group="famhist">
+          <div class="toggle active" data-value="no">No</div>
+          <div class="toggle" data-value="yes">Yes</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Prior biopsy</label>
+        <div class="toggle-row" data-group="priorbx">
+          <div class="toggle active" data-value="none">Never had one</div>
+          <div class="toggle" data-value="negative">Prior negative</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Urinary symptoms (supplementary — not part of PCPTRC)</label>
+        <div class="toggle-row" data-group="symptoms">
+          <div class="toggle active" data-value="none">None</div>
+          <div class="toggle" data-value="mild">Mild</div>
+          <div class="toggle" data-value="moderate">Moderate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- READOUT PANEL -->
+    <div class="card readout">
+      <h2>Risk Readout <span id="liveTag" style="font-family:var(--mono);font-size:11px;color:var(--teal);">● live</span></h2>
+
+      <div class="gauge-wrap">
+        <svg width="200" height="110" viewBox="0 0 200 110">
+          <path d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke="#1A2E29" stroke-width="14" stroke-linecap="round"/>
+          <path id="gaugeArc" d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke="#45D4B8" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="267" stroke-dashoffset="267"/>
+        </svg>
+        <div class="band-value" id="bandValue">Low</div>
+        <div class="band-label">Estimated relative risk band</div>
+        <div class="score-num" id="scoreNum">score: 12 / 100</div>
+      </div>
+
+      <div class="breakdown">
+        <h3>Why this score</h3>
+        <div id="factorList"></div>
+      </div>
+
+      <div class="recommend" id="recommendText"></div>
+    </div>
+  </div>
+
+  <footer>
+    Variable set modeled on the PCPT Risk Calculator (age, PSA, family history, DRE, prior biopsy) — Thompson et al., validated on the Prostate Cancer Prevention Trial cohort. Weights here are illustrative and NOT the calibrated PCPTRC coefficients.<br>
+    Next build step: replace this heuristic with a model trained/validated against real clinical data, then wire in sensor input once a biomarker assay partner is in place.
+  </footer>
+
+</div>
+
+<script>
+  const state = { dre:'normal', famhist:'no', priorbx:'none', symptoms:'none' };
+
+  document.querySelectorAll('.toggle-row').forEach(row=>{
+    const group = row.dataset.group;
+    row.querySelectorAll('.toggle').forEach(t=>{
+      t.addEventListener('click', ()=>{
+        row.querySelectorAll('.toggle').forEach(x=>x.classList.remove('active'));
+        t.classList.add('active');
+        state[group] = t.dataset.value;
+        compute();
+      });
+    });
+  });
+
+  const ageEl = document.getElementById('age');
+  const psaEl = document.getElementById('psa');
+  ageEl.addEventListener('input', ()=>{ document.getElementById('ageVal').textContent = ageEl.value; compute(); });
+  psaEl.addEventListener('input', ()=>{ document.getElementById('psaVal').textContent = parseFloat(psaEl.value).toFixed(1); compute(); });
+
+  function compute(){
+    const age = parseInt(ageEl.value);
+    const psa = parseFloat(psaEl.value);
+    let score = 0;
+    const factors = [];
+
+    // Age
+    let ageW = 0;
+    if (age < 50) ageW = 2;
+    else if (age < 60) ageW = 8;
+    else if (age < 70) ageW = 16;
+    else ageW = 22;
+    score += ageW;
+    factors.push({name:'Age', note: age+' years', w: ageW});
+
+    // PSA — dominant factor
+    let psaW = 0;
+    if (psa < 2.5) psaW = 3;
+    else if (psa < 4) psaW = 14;
+    else if (psa < 10) psaW = 32;
+    else psaW = 46;
+    score += psaW;
+    factors.push({name:'PSA level', note: psa.toFixed(1)+' ng/mL — '+(psa<4?'below common referral threshold':'at or above common referral threshold'), w: psaW});
+
+    // DRE
+    let dreW = state.dre === 'abnormal' ? 16 : 0;
+    score += dreW;
+    factors.push({name:'DRE finding', note: state.dre === 'abnormal' ? 'Abnormal exam' : (state.dre==='unknown' ? 'Not performed — unknown contribution' : 'Normal exam'), w: dreW});
+
+    // Family history
+    let famW = state.famhist === 'yes' ? 12 : 0;
+    score += famW;
+    factors.push({name:'Family history', note: state.famhist === 'yes' ? 'Father or brother affected' : 'None reported', w: famW});
+
+    // Prior biopsy
+    let bxW = state.priorbx === 'negative' ? -10 : 0;
+    score += bxW;
+    factors.push({name:'Prior biopsy history', note: state.priorbx === 'negative' ? 'Previous negative biopsy lowers concern' : 'No prior biopsy', w: bxW});
+
+    // Symptoms (supplementary, small weight, clearly separated)
+    let symW = state.symptoms === 'mild' ? 2 : state.symptoms === 'moderate' ? 5 : 0;
+    score += symW;
+    factors.push({name:'Urinary symptoms', note: state.symptoms === 'none' ? 'None reported' : (state.symptoms+' symptoms — supplementary factor only'), w: symW});
+
+    score = Math.max(0, Math.min(100, Math.round(score)));
+
+    // Band
+    let band, color;
+    if (score < 20){ band='Low'; color='#45D4B8'; }
+    else if (score < 45){ band='Moderate'; color='#E8A33D'; }
+    else if (score < 70){ band='Elevated'; color='#E8A33D'; }
+    else { band='High'; color='#E8604C'; }
+
+    document.getElementById('bandValue').textContent = band;
+    document.getElementById('bandValue').style.color = color;
+    document.getElementById('scoreNum').textContent = 'score: '+score+' / 100';
+
+    const arc = document.getElementById('gaugeArc');
+    const total = 267;
+    arc.setAttribute('stroke-dashoffset', (total - (score/100)*total).toString());
+    arc.setAttribute('stroke', color);
+
+    // Factor list
+    const list = document.getElementById('factorList');
+    list.innerHTML = '';
+    factors.forEach(f=>{
+      const cls = f.w > 0 ? 'up' : (f.w < 0 ? 'down' : 'flat');
+      const sign = f.w > 0 ? '+' : '';
+      list.innerHTML += `<div class="factor">
+        <div><span class="fname">${f.name}</span><span class="fnote">${f.note}</span></div>
+        <div class="fweight ${cls}">${sign}${f.w}</div>
+      </div>`;
+    });
+
+    // Recommendation text
+    const rec = document.getElementById('recommendText');
+    if (band === 'Low'){
+      rec.innerHTML = 'Readout suggests low relative risk on these factors alone. Routine follow-up per standard screening age guidance is reasonable — this is not a clearance and does not rule out cancer.';
+    } else if (band === 'Moderate' || band === 'Elevated'){
+      rec.innerHTML = 'Readout suggests these factors together warrant a conversation with a clinician about a laboratory PSA test (if not already done) and possibly further evaluation.';
+    } else {
+      rec.innerHTML = 'Readout suggests these factors together are consistent with profiles where clinicians commonly proceed to MRI and/or biopsy discussion. This is not a diagnosis — please seek a clinical evaluation.';
+    }
+  }
+
+  compute();
+</script>
+</body>
+</html>
