@@ -1,36 +1,35 @@
-# ProstaSense
+# ProstaSense website
 
-Ancestry-calibrated, point-of-care prostate cancer screening for African populations — starting with a software risk-triage tool, working toward a physical device.
+A plain HTML website. No build step: upload these files as they are.
 
-**Status: early research stage.** No legal entity, no funding secured, no clinical validation yet. See [`docs/working_plan.docx`](docs/working_plan.docx) for the full plan, evidence base, risks, and open questions.
+## Pages
 
-## Why this exists
+| File | Page |
+| --- | --- |
+| `index.html` | Home, with the "Am I due?" check and the family invitation |
+| `where-to-test.html` | Free screenings with SOMI |
+| `families.html` | How to talk to him, and the invitation |
+| `employers.html` | Workplace health days for employers and HMOs |
+| `research.html` | Evidence, SOMI outreach figures, publications, the pilot |
+| `privacy.html` | Privacy notice |
+| `assets/` | Logo, favicon and photos |
 
-Standard prostate cancer risk tools (e.g. the PCPT Risk Calculator) are documented to be poorly calibrated for men of African descent — the population with the highest prostate cancer burden globally. Separately, community screening outreach in Nigeria loses people to follow-up because of slow lab turnaround on blood draws. This project is an attempt to close both gaps.
+## Publish on GitHub Pages
 
-## Structure
+1. Create a new public repository on GitHub, for example `prostasense`.
+2. Choose **Add file > Upload files**, drag in everything in this folder (including the `assets` folder and `.nojekyll`), and commit.
+3. Go to **Settings > Pages**. Under **Build and deployment**, set Source to **Deploy from a branch**, Branch to **main**, folder **/ (root)**, and save.
+4. After a minute or two the site is live at `https://<your-username>.github.io/prostasense/`.
 
-```
-track-a-software/     AI risk-triage tool — buildable now
-  web-prototype/       Working HTML/JS prototype (illustrative weights, not clinically calibrated)
-  model-training/      Python model training work (once real data access exists)
+To use your own domain, add it under **Settings > Pages > Custom domain** and follow GitHub's DNS instructions.
 
-track-b-hardware/      Point-of-care biosensor device — pre-feasibility research
-                        Depends on unresolved technical questions with external labs
+## Things to change before or after launch
 
-docs/                  Working plan, evidence notes, correspondence summaries
-```
+- **WhatsApp number.** Every button uses SOMI's line `2347078199819`. When ProstaSense has its own number, find and replace `2347078199819` in all `.html` files.
+- **Yoruba, Igbo and Hausa phrases** on `families.html` are drafts. Have a native speaker check each one.
+- **Privacy notice** (`privacy.html`) should be reviewed by SOMI and, ideally, someone familiar with the Nigeria Data Protection Act before launch.
+- **Research figures** on `research.html` are from SOMI's website (December 2026). Update them as new outreach data comes in.
 
-## Track A — software risk tool
+## Photo credits
 
-`track-a-software/web-prototype/risk_readout.html` is a self-contained, dependency-free prototype. Open it directly in a browser. It takes age, PSA, DRE, family history, and prior biopsy history as inputs and produces a transparent risk score with a breakdown of what drove it.
-
-**Important:** the scoring weights in this prototype are illustrative, not clinically calibrated. They mirror the *variables* used by the real PCPT Risk Calculator, not its actual coefficients. Real weights require training on real, ethics-approved clinical outcome data — see `track-a-software/model-training/` once that exists.
-
-## Track B — hardware
-
-Not yet started. Feasibility depends on responses from biosensor researchers currently being contacted about whether existing point-of-care sensing platforms (electrochemical, interfacial potential transduction) can realistically detect PSA at clinically useful sensitivity. This folder is a placeholder until that's resolved.
-
-## Not a medical device
-
-Nothing in this repository is validated for clinical use. Do not use any output from this code to make a real screening or treatment decision.
+Photos from Unsplash: Random Institute, Leroy Skalstad, Dotun S., John Onaeko.
