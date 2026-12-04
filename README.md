@@ -11,6 +11,7 @@ A plain HTML website. No build step: upload these files as they are.
 | `families.html` | How to talk to him, and the invitation |
 | `employers.html` | Workplace health days for employers and HMOs |
 | `research.html` | Evidence, SOMI outreach figures, publications, the pilot |
+| `team.html` | Omoniyi Lawson and Dr. Moyinoluwa Akinwumi |
 | `privacy.html` | Privacy notice |
 | `assets/` | Logo, favicon and photos |
 
@@ -28,6 +29,7 @@ To use your own domain, add it under **Settings > Pages > Custom domain** and fo
 - **WhatsApp number.** Every button uses SOMI's line `2347078199819`. When ProstaSense has its own number, find and replace `2347078199819` in all `.html` files.
 - **Yoruba, Igbo and Hausa phrases** on `families.html` are drafts. Have a native speaker check each one.
 - **Privacy notice** (`privacy.html`) should be reviewed by SOMI and, ideally, someone familiar with the Nigeria Data Protection Act before launch.
+- **Team bios** on `team.html`: Omoniyi and Dr. Akinwumi should each approve their own.
 - **Research figures** on `research.html` are from SOMI's website (December 2026). Update them as new outreach data comes in.
 
 ## Photo credits
